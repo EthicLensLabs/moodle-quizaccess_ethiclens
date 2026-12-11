@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+  This file is part of Moodle - https://moodle.org/
+
+  Moodle is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  Moodle is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+
+  @package     quizaccess_ethiclens
+  @copyright   2026 onwards, EthicLens S.L.
+  @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+-->
+<XMLDB PATH="mod/quiz/accessrule/ethiclens/db" VERSION="20261103" COMMENT="XMLDB file for EthicLens quiz access rule">
+  <TABLES>
+    <TABLE NAME="quizaccess_ethiclens" COMMENT="Stores EthicLens settings for each quiz">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="quizid" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="Foreign key to quiz.id"/>
+        <FIELD NAME="enabled" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="Whether EthicLens is enabled for this quiz"/>
+        <FIELD NAME="pii_format" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="fullname" COMMENT="Format to display student names in the proctor dashboard"/>
+        <FIELD NAME="practice_mode" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="Whether sessions for this quiz are non-billable practice sessions"/>
+        <FIELD NAME="require_fullscreen" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="0" COMMENT="Whether Tab 2 requires a fullscreen gate (new quizzes only)"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="quizid" TYPE="foreign-unique" FIELDS="quizid" REFTABLE="quiz" REFFIELDS="id"/>
+      </KEYS>
+    </TABLE>
+    <TABLE NAME="quizaccess_ethiclens_exec" COMMENT="One row per exam execution (ADR-0016). The integrator owns run_key generation.">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="quizid" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="Foreign key to quiz.id"/>
+        <FIELD NAME="run_key" TYPE="char" LENGTH="32" NOTNULL="true" COMMENT="Opaque run key (CSPRNG, [A-Za-z0-9_-])"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="active" COMMENT="active|closed"/>
+        <FIELD NAME="active_quizid" TYPE="int" LENGTH="10" NOTNULL="false" COMMENT="=quizid while active, NULL when closed (partial-unique guard: one active execution per quiz)"/>
+        <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0"/>
+        <FIELD NAME="session_id" TYPE="char" LENGTH="36" NOTNULL="false" COMMENT="Backend ExamRun UUID (ADR-0023 §7 reconciliation)"/>
+        <FIELD NAME="closed_at" TYPE="int" LENGTH="10" NOTNULL="false" COMMENT="Backend run close timestamp (ADR-0023 §7 reconciliation)"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="quizid" TYPE="foreign" FIELDS="quizid" REFTABLE="quiz" REFFIELDS="id"/>
+        <KEY NAME="run_key" TYPE="unique" FIELDS="quizid, run_key"/>
+        <KEY NAME="active_quizid" TYPE="unique" FIELDS="active_quizid"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="quizid_status" UNIQUE="false" FIELDS="quizid, status"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

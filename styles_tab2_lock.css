@@ -1,0 +1,293 @@
+/*
+ * This file is part of Moodle - https://moodle.org/
+ *
+ * Moodle is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Moodle is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ * @package     quizaccess_ethiclens
+ * @copyright   2026 onwards, EthicLens S.L.
+ * @license     https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/*
+ * Tab 2 hard lock.
+ *
+ * Keep the page non-interactive until Tab 1 confirms proctoring is alive.
+ * Visual blocking UI is provided by the server-side shell below, shown only if
+ * the SDK overlay has not become ready within a short grace period; once the
+ * overlay is ready the SDK owns the blocking UI.
+ *
+ * The shell styling mirrors the SDK's blocking overlay (`STYLES.sessionLost*`
+ * in ethiclens-platform/frontend/sdk/ui/student-overlay.ts) so both surfaces
+ * look identical.
+ *
+ * Keep selectors in sync with:
+ * - quizaccess_ethiclens/amd/src/monitor.js (QUIZ_INTERACTION_SELECTOR)
+ * - ethiclens-platform/frontend/sdk/ui/student-overlay.ts
+ */
+
+body.ethiclens-tab2-locked .que,
+body.ethiclens-tab2-locked .submitbtns,
+body.ethiclens-tab2-locked #responseform,
+body.ethiclens-tab2-locked form[action*="processattempt.php"],
+body.ethiclens-tab2-locked form[action*="processattempt"],
+body.ethiclens-tab2-locked .mod_quiz-next-nav,
+body.ethiclens-tab2-locked .othernav {
+    pointer-events: none;
+    user-select: none;
+}
+
+/*
+ * Server-side blocking shell.
+ *
+ * Rendered by PHP (rule.php). Not shown until `monitor.js` adds
+ * `ethiclens-shell-visible` (after a 3s grace period without a ready overlay),
+ * so the normal case never covers the quiz. Styled to match the SDK blocking
+ * overlay.
+ */
+
+#ethiclens-tab2-shell {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.85);
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+body.ethiclens-tab2-locked.ethiclens-shell-visible #ethiclens-tab2-shell {
+    display: flex;
+}
+
+body.ethiclens-tab2-locked.ethiclens-overlay-ready #ethiclens-tab2-shell {
+    display: none;
+}
+
+#ethiclens-tab2-shell .ethiclens-tab2-shell__card,
+#ethiclens-fullscreen-gate .ethiclens-tab2-shell__card {
+    width: 90%;
+    max-width: 480px;
+    padding: 32px 40px;
+    border-radius: 16px;
+    background: #ffffff;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+
+#ethiclens-tab2-shell .ethiclens-tab2-shell__icon,
+#ethiclens-fullscreen-gate .ethiclens-tab2-shell__icon {
+    display: block;
+    margin-bottom: 16px;
+    font-size: 48px;
+    line-height: 1;
+}
+
+#ethiclens-tab2-shell .ethiclens-tab2-shell__spinner {
+    width: 16px;
+    height: 16px;
+    margin: 0 auto 16px;
+    border: 2px solid #dc2626;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: ethiclens-tab2-shell-spin 0.8s linear infinite;
+}
+
+@keyframes ethiclens-tab2-shell-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+#ethiclens-tab2-shell .ethiclens-tab2-shell__title,
+#ethiclens-fullscreen-gate .ethiclens-tab2-shell__title {
+    margin: 0 0 8px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+#ethiclens-tab2-shell .ethiclens-tab2-shell__message,
+#ethiclens-fullscreen-gate .ethiclens-tab2-shell__message {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #6b7280;
+}
+
+#ethiclens-tab2-shell .ethiclens-tab2-shell__hint {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: #dc2626;
+}
+
+/* State toggling: connecting by default; retrying after the first load
+ * failure; ended only for terminal session states. */
+#ethiclens-tab2-shell .ethiclens-tab2-shell__state--retrying,
+#ethiclens-tab2-shell .ethiclens-tab2-shell__state--ended {
+    display: none;
+}
+
+body.ethiclens-overlay-retrying #ethiclens-tab2-shell .ethiclens-tab2-shell__state--connecting {
+    display: none;
+}
+
+body.ethiclens-overlay-retrying #ethiclens-tab2-shell .ethiclens-tab2-shell__state--retrying {
+    display: block;
+}
+
+body.ethiclens-overlay-ended #ethiclens-tab2-shell .ethiclens-tab2-shell__state--connecting,
+body.ethiclens-overlay-ended #ethiclens-tab2-shell .ethiclens-tab2-shell__state--retrying {
+    display: none;
+}
+
+body.ethiclens-overlay-ended #ethiclens-tab2-shell .ethiclens-tab2-shell__state--ended {
+    display: block;
+}
+
+/*
+ * Opt-in fullscreen gate (ADR-0030).
+ *
+ * Kept below the SDK blocking overlay (z-index 99999) so a lost proctoring
+ * signal always wins. The server renders the markup; monitor.js toggles
+ * `ethiclens-fullscreen-required` only when Tab 2 is not fullscreen.
+ */
+
+/*
+ * First-paint fullscreen backdrop.
+ *
+ * The body class is emitted by PHP, but the gate markup is injected later from
+ * the AMD footer block. Paint a neutral blocking layer immediately so the quiz
+ * questions are never visible in that gap. The gate (99998) and SDK shell
+ * (99999) sit above this layer.
+ */
+body.ethiclens-fullscreen-required::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 99997;
+    background: rgba(0, 0, 0, 0.85);
+}
+
+body.ethiclens-fullscreen-required .que,
+body.ethiclens-fullscreen-required .submitbtns,
+body.ethiclens-fullscreen-required #responseform,
+body.ethiclens-fullscreen-required form[action*="processattempt.php"],
+body.ethiclens-fullscreen-required form[action*="processattempt"],
+body.ethiclens-fullscreen-required .mod_quiz-next-nav,
+body.ethiclens-fullscreen-required .othernav {
+    pointer-events: none;
+    user-select: none;
+}
+
+#ethiclens-fullscreen-gate {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 99998;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.85);
+    font-family: system-ui, -apple-system, sans-serif;
+}
+
+body.ethiclens-fullscreen-required.ethiclens-fullscreen-gate-armed #ethiclens-fullscreen-gate {
+    display: flex;
+}
+
+#ethiclens-fullscreen-gate .ethiclens-fullscreen-gate__card {
+    width: 90%;
+    max-width: 520px;
+    padding: 32px 40px;
+    text-align: center;
+}
+
+#ethiclens-fullscreen-gate .ethiclens-fullscreen-gate__hint {
+    margin: 0 0 18px;
+    color: #4b5563;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* Keycaps mirror the dashboard `Keycaps`/DaisyUI `kbd kbd-sm` look. */
+#ethiclens-fullscreen-gate .ethiclens-kbd {
+    display: inline-block;
+    min-width: 2em;
+    margin: 0 1px;
+    padding: 1px 6px;
+    border: 1px solid #d1d5db;
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: #f8fafc;
+    color: #1f2937;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.9em;
+    font-weight: 600;
+    line-height: 1.4;
+    text-align: center;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+    vertical-align: baseline;
+}
+
+#ethiclens-fullscreen-gate .ethiclens-fullscreen-gate__problem {
+    display: inline-block;
+    margin: 8px 0 0;
+    padding: 2px 4px;
+    border: none;
+    background: transparent;
+    color: #6b7280;
+    font-family: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+#ethiclens-fullscreen-gate .ethiclens-fullscreen-gate__skip-wrap {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #e5e7eb;
+}
+
+#ethiclens-fullscreen-gate .ethiclens-fullscreen-gate__warning {
+    margin: 0 0 8px;
+    color: #dc2626;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+#ethiclens-fullscreen-gate .ethiclens-fullscreen-gate__skip {
+    padding: 9px 14px;
+    border: 1px solid #dc2626;
+    border-radius: 9px;
+    background: transparent;
+    color: #dc2626;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#ethiclens-fullscreen-gate .ethiclens-fullscreen-gate__skip:hover,
+#ethiclens-fullscreen-gate .ethiclens-fullscreen-gate__skip:focus {
+    background: rgba(220, 38, 38, 0.08);
+}
+
+#ethiclens-fullscreen-gate .ethiclens-tab2-shell__title:focus,
+#ethiclens-fullscreen-gate .ethiclens-tab2-shell__title:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
