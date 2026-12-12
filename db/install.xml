@@ -35,7 +35,7 @@
         <KEY NAME="quizid" TYPE="foreign-unique" FIELDS="quizid" REFTABLE="quiz" REFFIELDS="id"/>
       </KEYS>
     </TABLE>
-    <TABLE NAME="quizaccess_ethiclens_exec" COMMENT="One row per exam execution (ADR-0016). The integrator owns run_key generation.">
+    <TABLE NAME="quizaccess_ethiclens_exec" COMMENT="One row per exam execution (ADR-0016). run_key is unique per quiz only (quizid, run_key); the same run_key may exist in another quiz after a backup restore.">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="quizid" TYPE="int" LENGTH="10" NOTNULL="true" COMMENT="Foreign key to quiz.id"/>

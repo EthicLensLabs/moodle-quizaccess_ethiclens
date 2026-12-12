@@ -26,7 +26,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'quizaccess_ethiclens';
-$plugin->release = '0.13.0-beta.2';
-$plugin->version = 2026121100;
+$plugin->release = '0.13.0-beta.3';
+$plugin->version = 2026121200;
 $plugin->requires = 2023042400;  // Moodle 4.2+ (namespaced quiz access rules).
 $plugin->maturity = MATURITY_BETA;

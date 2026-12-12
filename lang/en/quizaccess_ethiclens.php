@@ -60,6 +60,7 @@ $string['error_session_start_failed'] = 'Session start failed.';
 $string['error_setup_required'] = 'Complete the proctoring setup before continuing.';
 $string['error_start_failed'] = 'Failed to start proctoring. Please refresh and try again.';
 $string['error_token_revoked'] = 'This instance has been unlinked from its organization. The production token is no longer valid. Please link to an organization again using a new claim code.';
+$string['error_untrusted_dashboard_url'] = 'The dashboard URL returned by the proctoring service is not trusted. Please try again or contact support.';
 $string['fullscreen_gate_hint_macos'] = 'Press <kbd class="ethiclens-kbd">Ctrl</kbd> + <kbd class="ethiclens-kbd">Cmd</kbd> + <kbd class="ethiclens-kbd">F</kbd> or the green window button.';
 $string['fullscreen_gate_hint_windows'] = 'Press <kbd class="ethiclens-kbd">F11</kbd> to enter fullscreen.';
 $string['fullscreen_gate_message'] = 'For this quiz, the quiz tab must be in fullscreen.';
@@ -163,6 +164,7 @@ $string['privacy:metadata:ethiclens:moodle_version'] = 'Moodle version sent when
 $string['privacy:metadata:ethiclens:plugin_version'] = 'EthicLens plugin version sent when the site registers.';
 $string['privacy:metadata:ethiclens:proctoringevents'] = 'Proctoring alerts and events generated during the session.';
 $string['privacy:metadata:ethiclens:profilephoto'] = 'Optional selfie or profile photo captured when requested.';
+$string['privacy:metadata:ethiclens:run_key'] = 'Opaque per-quiz execution identifier that links a local execution row to the external EthicLens run.';
 $string['privacy:metadata:ethiclens:screen'] = 'Screen-share video from the student device.';
 $string['privacy:metadata:ethiclens:site_identifier'] = 'Opaque Moodle site identifier used to register and link the site.';
 $string['privacy:metadata:ethiclens:site_name'] = 'Moodle site name sent when the site is linked to an EthicLens organisation.';

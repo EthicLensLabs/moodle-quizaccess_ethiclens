@@ -129,10 +129,18 @@ if ($action !== '' && confirm_sesskey()) {
                 \core_date::get_user_timezone($USER),
                 $quizviewurl
             );
-            if (!empty($review['success']) && !empty($review['data']['dashboard_url'])) {
-                redirect($review['data']['dashboard_url']);
+            $dashboardurl = !empty($review['success']) && !empty($review['data']['dashboard_url'])
+                ? (string) $review['data']['dashboard_url']
+                : '';
+            if ($dashboardurl !== '' && \quizaccess_ethiclens\url_guard::is_trusted_dashboard_url($dashboardurl)) {
+                redirect($dashboardurl);
             }
-            $notice = get_string('sessions_review_failed', 'quizaccess_ethiclens', $review['error'] ?? '');
+            if ($dashboardurl !== '') {
+                debugging('EthicLens: refused untrusted dashboard URL on review redirect.', DEBUG_DEVELOPER);
+                $notice = get_string('error_untrusted_dashboard_url', 'quizaccess_ethiclens');
+            } else {
+                $notice = get_string('sessions_review_failed', 'quizaccess_ethiclens', $review['error'] ?? '');
+            }
             $noticetype = 'notifyproblem';
         }
     } else if ($action === 'purge_do') {

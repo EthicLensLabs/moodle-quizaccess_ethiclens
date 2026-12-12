@@ -166,20 +166,29 @@ $result = \quizaccess_ethiclens\api_client::get_proctor_token(
     (int) $quiz->course
 );
 
-if (!empty($result['success']) && !empty($result['data']['dashboard_url'])) {
+$dashboardurl = !empty($result['success']) && !empty($result['data']['dashboard_url'])
+    ? (string) $result['data']['dashboard_url']
+    : '';
+
+if ($dashboardurl !== '' && \quizaccess_ethiclens\url_guard::is_trusted_dashboard_url($dashboardurl)) {
     // Redirect to the dashboard.
-    redirect($result['data']['dashboard_url']);
-} else {
-    // Error — redirect back to quiz with generic error message.
-    $quizurl = new moodle_url('/mod/quiz/view.php', ['id' => $cmid]);
-    redirect(
-        $quizurl,
-        get_string(
-            'monitor_exam_error',
-            'quizaccess_ethiclens',
-            get_string('error_internal', 'quizaccess_ethiclens')
-        ),
-        null,
-        \core\output\notification::NOTIFY_ERROR
-    );
+    redirect($dashboardurl);
 }
+
+if ($dashboardurl !== '') {
+    debugging('EthicLens: refused untrusted dashboard URL on monitor redirect.', DEBUG_DEVELOPER);
+}
+
+// Error — redirect back to quiz with a generic or untrusted-URL message.
+$errorkey = $dashboardurl !== '' ? 'error_untrusted_dashboard_url' : 'error_internal';
+$quizurl = new moodle_url('/mod/quiz/view.php', ['id' => $cmid]);
+redirect(
+    $quizurl,
+    get_string(
+        'monitor_exam_error',
+        'quizaccess_ethiclens',
+        get_string($errorkey, 'quizaccess_ethiclens')
+    ),
+    null,
+    \core\output\notification::NOTIFY_ERROR
+);

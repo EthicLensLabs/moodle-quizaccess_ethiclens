@@ -239,11 +239,9 @@ function xmldb_quizaccess_ethiclens_upgrade($oldversion) {
     // backend status without N+1 calls. They are populated during lazy sync,
     // never in the student start hot path.
     //
-    // Follow-up (ADR-0023 §7): `session_id`/`closed_at` currently have no
-    // reader/writer in the plugin. The consumer is the lazy reconciliation
-    // against the backend batch run-status endpoint, still pending. See the
-    // plugin CLAUDE.md "Known gaps / follow-ups". The schema is kept per the
-    // accepted ADR (do not postpone the migration).
+    // These columns are consumed by the lazy reconciliation
+    // (execution_service::sync_from_backend(), ADR-0023 §7); the schema is
+    // kept per the accepted ADR.
     if ($oldversion < 2026092500) {
         $table = new xmldb_table('quizaccess_ethiclens_exec');
 

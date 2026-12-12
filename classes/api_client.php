@@ -1469,6 +1469,10 @@ class api_client {
      * API v2: POST /api/v1/sessions/review-token/
      * Auth: X-IntegrationLMS-Token header
      *
+     * The request is scoped by run_key; quiz_id is not sent because a restored
+     * run_key may legitimately repeat across quizzes (see the restore
+     * subplugin semantics).
+     *
      * @param string $runkey Opaque run key of the closed execution
      * @param int $teacherid Moodle user ID of the reviewer
      * @param string $teachername Display name

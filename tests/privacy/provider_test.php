@@ -66,6 +66,7 @@ final class provider_test extends provider_testcase {
             'plugin_version',
             'proctoringevents',
             'profilephoto',
+            'run_key',
             'screen',
             'site_identifier',
             'site_name',

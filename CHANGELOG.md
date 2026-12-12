@@ -6,6 +6,24 @@ All notable changes to this plugin are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0-beta.3] - 2026-12-12
+
+### Added
+
+- Public GitHub Actions workflow validating the plugin on Moodle 5.3
+  (phplint, codechecker, validate, savepoints, mustache, grunt, JS tests and
+  PHPUnit).
+
+### Changed
+
+- Declare the opaque `run_key` in the privacy metadata sent to EthicLens.
+- Document the `run_key` restore semantics in the restore and execution code.
+
+### Fixed
+
+- Refuse dashboard redirects whose scheme, host or port differ from the
+  configured frontend URL.
+
 ## [0.13.0-beta.2] - 2026-12-11
 
 First public release.

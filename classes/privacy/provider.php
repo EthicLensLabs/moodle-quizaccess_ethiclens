@@ -66,6 +66,7 @@ class provider implements
                 'plugin_version' => 'privacy:metadata:ethiclens:plugin_version',
                 'proctoringevents' => 'privacy:metadata:ethiclens:proctoringevents',
                 'profilephoto' => 'privacy:metadata:ethiclens:profilephoto',
+                'run_key' => 'privacy:metadata:ethiclens:run_key',
                 'screen' => 'privacy:metadata:ethiclens:screen',
                 'site_identifier' => 'privacy:metadata:ethiclens:site_identifier',
                 'site_name' => 'privacy:metadata:ethiclens:site_name',

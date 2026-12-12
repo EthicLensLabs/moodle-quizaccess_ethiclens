@@ -129,6 +129,9 @@ class execution_manager {
     /**
      * Find an execution by (quizid, run_key).
      *
+     * The run_key is unique per quiz only; after a backup restore the same
+     * value may exist in another quiz, so lookups are always quiz-scoped.
+     *
      * @param int $quizid
      * @param string $runkey
      * @return \stdClass|null

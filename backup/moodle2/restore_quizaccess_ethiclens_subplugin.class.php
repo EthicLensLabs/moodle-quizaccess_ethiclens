@@ -75,6 +75,15 @@ class restore_quizaccess_ethiclens_subplugin extends restore_mod_quiz_access_sub
      * target quiz already has an active execution, in which case it is
      * restored as closed to keep the one-active-per-quiz invariant.
      *
+     * Deduplication is intentionally per (quizid, run_key). Only privileged
+     * administrators can restore user data, and restoring the same run_key
+     * into a different quiz is a legitimate recovery workflow (for example,
+     * restoring a nightly backup into a new course before copying parts back).
+     * The local unique key is a per-quiz dedup, not an authorization boundary;
+     * the backend scopes runs by run_key. Two quizzes may therefore hold the
+     * same run_key, and the accepted worst case is that a session could see
+     * participants from both quizzes.
+     *
      * @param array $data Data from the backup file.
      */
     public function process_quizaccess_ethiclens_exec($data) {
